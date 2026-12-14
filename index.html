@@ -108,6 +108,7 @@
   .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
   .card{background:#fff;border-radius:26px;padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 18px rgba(11,45,91,.06);transition:transform .2s,box-shadow .2s}
   .card:hover{transform:translateY(-4px);box-shadow:var(--sombra)}
+  a.card{color:inherit;text-decoration:none}
   .card .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--bege);border:0;padding:0;cursor:pointer}
   .card .thumb img{width:100%;height:100%;object-fit:cover}
   .mini-play{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;background:var(--amarelo);display:flex;align-items:center;justify-content:center}
@@ -844,7 +845,7 @@
   <section class="bloco" id="videos">
     <div class="wrap">
       <div class="topo-bloco">
-        <div><h2>Últimos vídeos</h2><p class="sub">Clique para assistir aqui mesmo.</p></div>
+        <div><h2>Últimos vídeos</h2><p class="sub">Clique para assistir no YouTube.</p></div>
         <label class="busca">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0077B6" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <span class="sr">Buscar vídeo</span>
@@ -1008,28 +1009,26 @@ function destaque(v) {
   const box = $('#destaque'); box.innerHTML = '';
   const img = el('img', { src: thumb(v.id, 'maxresdefault'), alt: '' });
   img.onerror = () => { img.onerror = null; img.src = thumb(v.id); };
-  const player = el('button', { class: 'player', type: 'button', 'aria-label': 'Assistir: ' + v.titulo },
+  const link = `https://www.youtube.com/watch?v=${v.id}`;
+  const player = el('a', { class: 'player', href: link, target: '_blank', rel: 'noopener', 'aria-label': 'Assistir no YouTube: ' + v.titulo },
     img, el('span', { class: 'play', html: PLAY_AZUL(34) }));
   if (ehNovo(v)) player.append(el('span', { class: 'badge-novo' }, 'NOVO VÍDEO'));
-  const assistir = () => { const w = el('div', { class: 'player' }); player.replaceWith(w); tocar(w, v.id, v.titulo); };
-  player.onclick = assistir;
   box.append(player);
   const info = $('#destaque-info'); info.innerHTML = '';
-  const btn = el('button', { class: 'btn laranja', type: 'button' }, el('span', { html: PLAY_AZUL(16) }), 'Assistir agora');
-  btn.onclick = () => { if (player.isConnected) assistir(); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const btn = el('a', { class: 'btn laranja', href: link, target: '_blank', rel: 'noopener' }, el('span', { html: PLAY_AZUL(16) }), 'Assistir agora');
   info.append(...[
     el('h3', {}, v.titulo),
     el('div', { class: 'meta' }, meta(v)),
     v.descricao ? el('p', { style: 'margin:0' }, v.descricao.length > 200 ? v.descricao.slice(0, 200).trim() + '…' : v.descricao) : null,
-    el('div', { class: 'botoes' }, btn, el('a', { class: 'btn contorno', href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener' }, 'Abrir no YouTube ↗'))
+    el('div', { class: 'botoes' }, btn)
   ].filter(Boolean));
 }
 
 function cartao(v) {
-  const t = el('button', { class: 'thumb', type: 'button', 'aria-label': 'Assistir: ' + v.titulo },
+  const t = el('span', { class: 'thumb' },
     el('img', { src: thumb(v.id), alt: '', loading: 'lazy' }), el('span', { class: 'mini-play', html: PLAY_AZUL(16) }));
-  t.onclick = () => { const box = el('div', { class: 'thumb' }); t.replaceWith(box); tocar(box, v.id, v.titulo); };
-  return el('article', { class: 'card' }, t, el('h3', {}, v.titulo), el('div', { class: 'meta' }, meta(v)));
+  return el('a', { class: 'card', href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener', 'aria-label': 'Assistir no YouTube: ' + v.titulo },
+    t, el('h3', {}, v.titulo), el('div', { class: 'meta' }, meta(v)));
 }
 
 let todos = [], filtro = '', limite = CONFIG.videosPorPagina;
